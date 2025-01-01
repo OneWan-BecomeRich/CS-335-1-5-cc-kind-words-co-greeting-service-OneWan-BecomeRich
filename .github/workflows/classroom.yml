@@ -1,0 +1,73 @@
+name: Autograding Tests
+'on':
+  - push
+  - repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Resolve Project Maven Dependencies
+        run: test -f pom.xml && mvn dependency:go-offline dependency:resolve-plugins || true
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Test Generate Birthday Message
+        id: test-generate-birthday-message
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Generate Birthday Message
+          setup-command: mvn compile
+          command: mvn -Dtest=MessageGeneratorImplTest#testGenerateBirthdayMessage test
+          timeout: 10
+          max-score: 27
+      - name: Test Generate Holiday Message
+        id: test-generate-holiday-message
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Generate Holiday Message
+          setup-command: mvn compile
+          command: mvn -Dtest=MessageGeneratorImplTest#testGenerateHolidayMessage test
+          timeout: 10
+          max-score: 27
+      - name: Test Unsupported Message Type
+        id: test-unsupported-message-type
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Unsupported Message Type
+          setup-command: mvn compile
+          command: mvn -Dtest=MessageGeneratorImplTest#testUnsupportedMessageType test
+          timeout: 10
+          max-score: 26
+
+      - name: Test Checkstyle
+        id: test-checkstyle
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Test Checkstyle
+          setup-command: ''
+          command: mvn checkstyle:check
+          timeout: 10
+          max-score: 20
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          TEST-GENERATE-BIRTHDAY-MESSAGE_RESULTS: "${{steps.test-generate-birthday-message.outputs.result}}"
+          TEST-GENERATE-HOLIDAY-MESSAGE_RESULTS: "${{steps.test-generate-holiday-message.outputs.result}}"
+          TEST-UNSUPPORTED-MESSAGE-TYPE_RESULTS: "${{steps.test-unsupported-message-type.outputs.result}}"
+          TEST-CHECKSTYLE_RESULTS: "${{steps.test-checkstyle.outputs.result}}"
+        with:
+          runners: test-generate-birthday-message,test-generate-holiday-message,test-unsupported-message-type,test-checkstyle
