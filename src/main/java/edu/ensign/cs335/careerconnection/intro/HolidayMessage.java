@@ -1,19 +1,46 @@
 package edu.ensign.cs335.careerconnection.intro;
 
-public class HolidayMessage {
-    private String holidayName;
-    private String recipient;
+/**
+ * Represents a holiday message.
+ */
+public final class HolidayMessage {
 
-    public HolidayMessage(String holidayName, String recipient) {
-        this.holidayName = holidayName;
-        this.recipient = recipient;
+    /**
+     * The name of the holiday.
+     */
+    private final String holidayName;
+
+    /**
+     * The recipient of the holiday message.
+     */
+    private final String recipient;
+
+    /**
+     * Constructor for creating a holiday message.
+     *
+     * @param holidayNameInput the name of the holiday
+     * @param recipientInput   the recipient of the message
+     */
+    public HolidayMessage(final String holidayNameInput,
+                          final String recipientInput) {
+        this.holidayName = holidayNameInput;
+        this.recipient = recipientInput;
     }
 
-    // Getters
+    /**
+     * Gets the name of the holiday.
+     *
+     * @return the holiday name
+     */
     public String getHolidayName() {
         return holidayName;
     }
 
+    /**
+     * Gets the recipient of the message.
+     *
+     * @return the recipient name
+     */
     public String getRecipient() {
         return recipient;
     }
